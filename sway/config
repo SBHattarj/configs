@@ -376,4 +376,6 @@ mode "input" {
     }
 }
 
+input * scroll_method on_button_down
+
 include /etc/sway/config.d/*

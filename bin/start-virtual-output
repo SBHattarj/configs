@@ -3,19 +3,25 @@ RETRY_OPTION="Retry"
 NEVERMIND_OPTION="Nevermind"
 
 
-available_videos=(${=$(ls /dev/video*)})
 video_options=""
+available_videos=(${=$(ls /dev/video*)})
 input_video="$available_videos"
 num_vids=${#available_videos[@]}
-if (( ${#available_videos[@]} <= 1 )); then
-    return
-fi
+while (( $num_vids <= 1 )); do
+    option=$(echo "$RETRY_OPTION\n$NEVERMIND_OPTION" | rofi -dmenu -p "Not enough video inputs found, please try again after connecting a web cam or creating a virtual video input")
+    if [[ "$option" != "$RETRY_OPTION" ]]; then
+        return
+    fi
+    
+    available_videos=(${=$(ls /dev/video*)})
+    input_video="$available_videos"
+    num_vids=${#available_videos[@]}
+done
 for video in $available_videos; do
     video_options="$video_options$video\n"
 done
 input_video=$(echo -n "$video_options" | rofi -dmenu -p "Choose a video to virtualize")
 available_videos=(${available_videos:#$input_video})
-echo $available_videos $input_video
 if [[ -z $input_video ]]; then
     return
 fi
@@ -33,10 +39,7 @@ fi
 while true; do
     LD_PRELOAD=/usr/lib/libv4l/v4l2convert.so ffmpeg -f v4l2 -i $input_video \
         -vf "format=rgba,hqdn3d=4:4:3:3,eq=brightness=0.16:gamma=1.9:contrast=1.7,format=yuv420p"\
-        -f v4l2  /dev/video5
-    if [[ $? -eq 0 ]]; then
-        return
-    fi
+        -f v4l2  $output_video
     option=$(echo "$RETRY_OPTION\n$NEVERMIND_OPTION" | rofi -dmenu -p "Couldn't start virtual camera!")
     echo $option
     if [[ "$option" != "$RETRY_OPTION" ]]; then

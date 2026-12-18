@@ -11,6 +11,7 @@ set $right l
 set $term contour tmux
 set $browser PROTON_DISABLE_NVAPI=1 PROTON_USE_WOW64=1 OBS_VKCAPTURE_NAME=brave obs-gamecapture brave
 set $obs obs
+set $discord discord --enable-blink-features=MiddleClickAutoscroll
 set $scrcpy scrcpy --stay-awake -S
 set $chbgrnd ~/.local/bin/chbgrnd
 set $virtoutinit ~/.local/bin/virtoutinit
@@ -173,6 +174,7 @@ mode "run" {
     bindsym {
         t exec $term; mode "default"
         b exec $browser; mode "default"
+        d exec $discord; mode "default"
 
         s exec $obs; mode "default"
 
